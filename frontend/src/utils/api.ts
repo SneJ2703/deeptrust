@@ -1,14 +1,29 @@
 import { AnalysisResult } from '../types';
 
-const BASE = import.meta.env.VITE_API_URL as string;
+const BASE = (import.meta.env.VITE_API_URL as string) || "http://localhost:8000";
 
 async function post(endpoint: string, body: any, isFile: boolean = false): Promise<AnalysisResult> {
-  const res = await fetch(`${BASE}/analyze/${endpoint}`, {
+  const res = await fetch(`${BASE}/api/v1/${endpoint}`, {
     method: "POST",
     body: isFile ? body as FormData : JSON.stringify(body),
     headers: isFile ? {} : { "Content-Type": "application/json" },
   });
-  if (!res.ok) throw new Error(await res.text());
+  
+  if (!res.ok) {
+    let errMsg = await res.text();
+    try {
+      const errObj = JSON.parse(errMsg);
+      if (errObj.detail) {
+        errMsg = typeof errObj.detail === 'string' 
+          ? errObj.detail 
+          : JSON.stringify(errObj.detail);
+      }
+    } catch {
+      // Not JSON, use raw text or generic message
+    }
+    throw new Error(errMsg || `Server error: ${res.status}`);
+  }
+  
   return res.json() as Promise<AnalysisResult>;
 }
 
