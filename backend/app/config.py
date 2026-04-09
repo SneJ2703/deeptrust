@@ -15,7 +15,7 @@ ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 # AUDIO_MODEL_ID  = "facebook/wav2vec2-base"     # swap with fine-tuned when ready
 
 # YOUR HuggingFace models (Note: Inference API must be enabled on HF for these)
-TEXT_MODEL_URL  = "https://api-inference.huggingface.co/models/Sayantan090/fake-news-detector"
+TEXT_MODEL_URL  = "Sayantan090/fake-news-detector"
 # AUDIO_MODEL_URL = "https://sayantan090-wav2vec2-deepfake-voice-detector.hf.space/api/predict"
 AUDIO_MODEL_ID = "Sayantan090/wav2vec2-deepfake-voice-detector"
 # YOUR deployed Space API (Gradio 4+)

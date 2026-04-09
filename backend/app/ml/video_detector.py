@@ -78,6 +78,7 @@ def _format_timestamp(seconds: float) -> str:
 def normalize_video(input_path: str) -> str:
     """
     Preprocess video with FFmpeg to fix codec, mobile video, and browser upload issues.
+    Gracefully falls back to the original video if FFmpeg is not installed.
     """
     output_path = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False).name
 
@@ -89,9 +90,18 @@ def normalize_video(input_path: str) -> str:
         output_path
     ]
 
-    subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
-    return output_path
+    try:
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode != 0:
+            logger.warning("[VIDEO] FFmpeg normalization failed (code %d): %s", result.returncode, result.stderr.decode(errors="replace")[:200])
+            return input_path
+        return output_path
+    except FileNotFoundError:
+        logger.warning("[VIDEO] FFmpeg not found, skipping normalization. Using original video.")
+        return input_path
+    except Exception as exc:
+        logger.warning("[VIDEO] Unexpected error during normalization, using original video: %s", exc)
+        return input_path
 
 
 def _extract_frames(video_path: str) -> list[dict]:
@@ -107,7 +117,10 @@ def _extract_frames(video_path: str) -> list[dict]:
     fps            = cap.get(cv2.CAP_PROP_FPS) or 25.0
     total_frames   = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     duration_sec   = total_frames / fps
-    frame_interval = max(1, int(fps * SAMPLE_EVERY_N_SEC))
+    
+    # Dynamically increase sample rate for short videos (e.g., 3s videos)
+    effective_sample_rate = 0.5 if duration_sec <= 5.0 else SAMPLE_EVERY_N_SEC
+    frame_interval = max(1, int(fps * effective_sample_rate))
 
     logger.info(
         "[VIDEO] fps=%.1f  total_frames=%d  duration=%.1fs  interval=%d",
