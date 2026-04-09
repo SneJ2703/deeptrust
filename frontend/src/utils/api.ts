@@ -1,9 +1,9 @@
 import { AnalysisResult } from '../types';
 
-const BASE = import.meta.env.VITE_API_URL as string;
+const BASE = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8000/api/v1';
 
 async function post(endpoint: string, body: any, isFile: boolean = false): Promise<AnalysisResult> {
-  const res = await fetch(`${BASE}/analyze/${endpoint}`, {
+  const res = await fetch(`${BASE}/${endpoint}`, {
     method: "POST",
     body: isFile ? body as FormData : JSON.stringify(body),
     headers: isFile ? {} : { "Content-Type": "application/json" },
