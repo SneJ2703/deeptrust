@@ -44,6 +44,8 @@ const Home: React.FC = () => {
   const shape5Ref = useRef<HTMLDivElement>(null);
   const shape6Ref = useRef<HTMLDivElement>(null);
 
+  const [showFloatingDown, setShowFloatingDown] = useState(false);
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
@@ -54,6 +56,15 @@ const Home: React.FC = () => {
       if (shape4Ref.current) shape4Ref.current.style.transform = `translateY(${scrollY * 0.22}px) rotate(${scrollY * -0.07}deg)`;
       if (shape5Ref.current) shape5Ref.current.style.transform = `translateX(${scrollY * -0.12}px) translateY(${scrollY * 0.1}px)`;
       if (shape6Ref.current) shape6Ref.current.style.transform = `translateY(${scrollY * -0.20}px) scale(${1 + scrollY * 0.0003})`;
+
+      const docHeight = document.documentElement.scrollHeight;
+      const winHeight = window.innerHeight;
+
+      if (scrollY > 50 && scrollY + winHeight < docHeight - 150) {
+        setShowFloatingDown(true);
+      } else {
+        setShowFloatingDown(false);
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -388,6 +399,34 @@ const Home: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Static Scroll to Top Arrow */}
+      <div className="w-full flex justify-center pb-12 pt-6 bg-[#F5F0E8]">
+        <button 
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="p-3 bg-transparent text-gray-500 border-[2px] border-gray-300 rounded-full shadow-[4px_4px_0_#E5E7EB] hover:-translate-y-2 hover:-translate-x-1 hover:shadow-[5px_5px_0_#D1D5DB] transition-all group cursor-pointer"
+          aria-label="Scroll to top"
+        >
+          <svg className="w-6 h-6 group-hover:-translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Floating Scroll to Bottom Arrow */}
+      {showFloatingDown && (
+        <div className="fixed bottom-8 left-0 right-0 mx-auto w-fit z-50 animate-fadeIn">
+          <button 
+            onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
+            className="p-3 bg-transparent text-gray-500 border-[2px] border-gray-300 rounded-full shadow-[4px_4px_0_#E5E7EB] hover:translate-y-2 hover:-translate-x-1 hover:shadow-[5px_5px_0_#D1D5DB] transition-all group cursor-pointer"
+            aria-label="Scroll to bottom"
+          >
+            <svg className="w-6 h-6 group-hover:translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+          </button>
+        </div>
+      )}
 
     </div>
   );
