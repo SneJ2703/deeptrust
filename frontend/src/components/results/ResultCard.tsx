@@ -73,6 +73,10 @@ const ResultCard: React.FC<ResultCardProps> = ({ result }) => {
             )}
           </div>
         )}
+
+        <div className="mt-6 text-xs font-medium text-gray-500 text-center px-2">
+          <span className="font-bold">Disclaimer:</span> This analysis is generated using AI models and may not always be fully accurate. It should be used as an assistive tool, not a final decision.
+        </div>
       </div>
     </div>
   );
